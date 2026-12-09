@@ -61,11 +61,11 @@ for (i in 1:length(genes_list_arab)) {
   
   # remove GO terms redundancy
   if (DO_REMOVE_REDUNDANCY) {
-    temp <- simplify(temp, cutoff = 0.7, by = "p.adjust", select_fun = min)
+    temp <- clusterProfiler::simplify(temp, cutoff = 0.7, by = "p.adjust", select_fun = min)
   }
   # filter at specific level
   if (GO_LEVEL) {
-    temp <- gofilter(temp, level = GO_LEVEL)
+    temp <- clusterProfiler::gofilter(temp, level = GO_LEVEL)
   }
   
   # # check if there was enrichment
