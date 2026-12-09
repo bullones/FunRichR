@@ -35,6 +35,49 @@ SUB_DIR <- paste0(WD_DIR, "/results_enrichment_", HOY, "/")
 # create directory to save results ####
 dir.create(file.path(SUB_DIR), showWarnings = FALSE)
 
+# define function for treeplots
+# sometimes treeplots fail with the NCLUST value I calculate, so I defined this function to check if treeplot will fail and change NCLUST value to addapt to it
+make_treeplot <- function(tmp_tree, preferred_n,
+                          user_locked = FALSE,
+                          min_n = 2, max_n = 15) {
+  clamped <- max(min_n, min(preferred_n, max_n))
+  if (clamped != preferred_n) {
+    msg <- sprintf("nCluster adjusted from %d to %d (allowed range %d-%d).",
+                   preferred_n, clamped, min_n, max_n)
+    if (user_locked) warning(msg, call. = FALSE) else message(msg)
+  }
+  preferred_n <- clamped
+  
+  up   <- seq(preferred_n + 1, max_n)
+  down <- seq(preferred_n - 1, min_n)
+  others <- c(rbind(up, down))
+  others <- others[!is.na(others) & others >= min_n & others <= max_n]
+  candidates <- c(preferred_n, others)
+  
+  last_err <- NULL
+  for (k in candidates) {
+    p <- tryCatch(
+      treeplot(tmp_tree,
+               showCategory       = nrow(tmp_tree),
+               fontsize_tiplab    = 3,
+               fontsize_cladelab  = 3,
+               nCluster           = k,
+               label_format       = 30),
+      error = function(e) { last_err <<- e; NULL }
+    )
+    if (!is.null(p)) {
+      if (k != preferred_n) {
+        msg <- sprintf("treeplot failed with nCluster = %d; using nCluster = %d instead.",
+                       preferred_n, k)
+        if (user_locked) warning(msg, call. = FALSE) else message(msg)
+      }
+      return(p)
+    }
+  }
+  stop("treeplot failed for all candidate nCluster values (",
+       min_n, "-", max_n, "). Last error: ", conditionMessage(last_err))
+}
+
 #shinyAppFile("~/datos_bullones/Bioinformatica/Script/Script_R/FunRichR/Rmd/30_Shiny_TF_plot.R")
 # render(input = "~/datos_bullones/Bioinformatica/Script/Script_R/FunRichR/Rmd/shiny.R",
 #        output_dir = SUB_DIR,

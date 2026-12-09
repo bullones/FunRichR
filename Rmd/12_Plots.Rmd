@@ -438,26 +438,36 @@ for (i in 1:length(enrichment_list[[LIST_LEVEL]])) {
     print(paste0("Only one ", LIST_LEVEL," enrichment term found for ", names(enrichment_list[[LIST_LEVEL]][i]), ": ", tmp3, ". No treeplot will be plotted"))
       next
   }
-  # check NCLUST is not bigger than 15
-  if (NCLUST > 15) NCLUST <- 15
-  # check NCLUST is not 1 because sometimes it fails
-  if (NCLUST == 1) NCLUST <- 2
   # treeplot
-  p_tp <- treeplot(tmp_tree,
-                   showCategory = nrow(tmp_tree),
-                   fontsize_tiplab = 3, # variable fontsize has changed to fontsize_tiplab and fontsize_cladelab
-                   fontsize_cladelab = 3,
-                   nCluster = NCLUST,
-                   label_format = 30) +
-    # cluster.params seems to not work anymore
-                   # cluster.params = list(
-                   #   label_words_n = 5, # number of words in cluster labels
-                   #   label_format = 30, # wrapping of cluster labels
-                   #   n = NCLUST # number of clusters
-                   #   )) +
-    ggtitle(paste0(names(enrichment_list[[LIST_LEVEL]][i]), " enriched ", list_plot, " ", ont_plot)) +
-    theme(plot.title = element_text(hjust = 0.9))
+  p_tp <- make_treeplot(
+          tmp_tree,
+          preferred_n = NCLUST,
+          user_locked = (NCLUST_USER != 0)   # si el usuario lo fijó, avisar en vez de callar
+        ) +
+  ggtitle(paste0(names(enrichment_list[[LIST_LEVEL]][i]),
+                 " enriched ", list_plot, " ", ont_plot)) +
+  theme(plot.title = element_text(hjust = 0.9))
   print(p_tp)
+  # # check NCLUST is not bigger than 15
+  # if (NCLUST > 15) NCLUST <- 15
+  # # check NCLUST is not 1 because sometimes it fails
+  # if (NCLUST == 1) NCLUST <- 2
+  # # treeplot
+  # p_tp <- treeplot(tmp_tree,
+  #                  showCategory = nrow(tmp_tree),
+  #                  fontsize_tiplab = 3, # variable fontsize has changed to fontsize_tiplab and fontsize_cladelab
+  #                  fontsize_cladelab = 3,
+  #                  nCluster = NCLUST,
+  #                  label_format = 30) +
+  #   # cluster.params seems to not work anymore
+  #                  # cluster.params = list(
+  #                  #   label_words_n = 5, # number of words in cluster labels
+  #                  #   label_format = 30, # wrapping of cluster labels
+  #                  #   n = NCLUST # number of clusters
+  #                  #   )) +
+  #   ggtitle(paste0(names(enrichment_list[[LIST_LEVEL]][i]), " enriched ", list_plot, " ", ont_plot)) +
+  #   theme(plot.title = element_text(hjust = 0.9))
+  # print(p_tp)
 }
 rm(p_tp)
 ```
